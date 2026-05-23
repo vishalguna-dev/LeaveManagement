@@ -1,0 +1,79 @@
+﻿@page
+@model CreateLeaveModel
+@{
+    ViewData["Title"] = "New Leave Request";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">Create Leave Request Form</h4>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger">@Model.ErrorMessage</div>
+                }
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label asp-for="Form.LeaveTypeId" class="form-label font-weight-bold">Leave Type</label>
+                        <select asp-for="Form.LeaveTypeId" asp-items="Model.LeaveTypesOptions" class="form-select">
+                            <option value="">-- Choose Option --</option>
+                        </select>
+                        <span asp-validation-for="Form.LeaveTypeId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Form.FromDate" class="form-label font-weight-bold">From Date</label>
+                            <input asp-for="Form.FromDate" class="form-control" type="date" id="fromDateField" onchange="calculateDuration()" />
+                            <span asp-validation-for="Form.FromDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Form.ToDate" class="form-label font-weight-bold">To Date</label>
+                            <input asp-for="Form.ToDate" class="form-control" type="date" id="toDateField" onchange="calculateDuration()" />
+                            <span asp-validation-for="Form.ToDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 bg-light p-2 rounded border text-center">
+                        <span class="text-muted">Total Computed Period:</span>
+                        <strong id="durationIndicator" class="text-primary">1 Day(s)</strong>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.Reason" class="form-label font-weight-bold">Reason for Request</label>
+                        <textarea asp-for="Form.Reason" class="form-control" rows="3" placeholder="Provide justification context..."></textarea>
+                        <span asp-validation-for="Form.Reason" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <a asp-page="/Dashboard" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success">Submit Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateDuration() {
+        var startInput = document.getElementById('fromDateField').value;
+        var endInput = document.getElementById('toDateField').value;
+
+        if(startInput && endInput) {
+            var start = new Date(startInput);
+            var end = new Date(endInput);
+
+            if(end >= start) {
+                var difference = Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                document.getElementById('durationIndicator').innerText = difference + " Day(s)";
+            } else {
+                document.getElementById('durationIndicator').innerText = "Invalid Date Range Setup";
+            }
+        }
+    }
+</script>
